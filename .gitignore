@@ -1,0 +1,25 @@
+# Claude Code local settings (user-specific permissions and preferences)
+.claude/settings.local.json
+.claude/settings.local.yml
+
+# Local overrides (per-user, not shared)
+CLAUDE.local.md
+**/CLAUDE.local.md
+
+# Environment and secrets
+.env
+.env.*
+*.secret
+*.secrets
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor artifacts
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.code-workspace

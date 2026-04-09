@@ -3,6 +3,7 @@ name: go-rig
 description: Use this skill when building, reviewing, or refactoring Go code that must follow strict design discipline — ATDD/TDD workflow, explicit dependency injection, package-boundary discipline, and structured code review. Complements CLAUDE.md by focusing on process and design judgment rather than version-specific Go features.
 metadata:
   short-description: Go design, workflow, and review discipline
+  slash-command: enabled
 ---
 
 # Go Rig
@@ -12,10 +13,12 @@ Strict design and testing discipline for Go projects.
 This skill **complements** `CLAUDE.md`.
 
 `CLAUDE.md` owns:
-- Go version and toolchain guidance
-- stdlib and language idioms
-- testing APIs and tooling commands
-- modernization guidance such as `go fix`
+- Go version, toolchain, and commands
+- Key style, error, context, and concurrency rules
+
+`.claude/rules/` owns:
+- Go 1.26 idioms and go fix modernizer catalog (`go-idioms.md`)
+- Detailed style, API, documentation, and testing patterns (`go-patterns.md`)
 
 This skill adds:
 - ATDD/TDD workflow
@@ -27,6 +30,16 @@ This skill adds:
 - structured review process
 
 Do not restate or override version-specific guidance from `CLAUDE.md`. If `CLAUDE.md` is stricter on a shared point, follow `CLAUDE.md`.
+
+## When to Use
+
+Use this skill when:
+
+- implementing a new feature or behavior increment
+- refactoring Go code for clearer ownership or testability
+- reviewing package boundaries or dependency flow
+- replacing hidden collaborator construction with explicit injection
+- tightening tests around user-visible or integration behavior
 
 ## ATDD/TDD Workflow
 
@@ -219,7 +232,7 @@ Before finishing any change, verify:
 - [ ] Concurrency changes have a shutdown path and observable ownership
 - [ ] Exported docs and package docs were updated when public behavior changed
 - [ ] Tests are robust against irrelevant formatting churn
-- [ ] Version/tooling guidance from `CLAUDE.md` has been followed
+- [ ] Version/tooling guidance from `CLAUDE.md` and `.claude/rules/` has been followed
 - [ ] Lint and test gates expected by the repo have been run or consciously deferred
 
 ## Reject These Patterns
@@ -233,3 +246,14 @@ Before finishing any change, verify:
 - Transport concerns embedded in core domain logic
 - Production design distorted to satisfy a mocking framework
 - Refactors that add indirection without improving correctness, ownership, or testability
+
+## Success Criteria
+
+This skill is being followed correctly when:
+
+- changes are small, test-backed, and easy to review
+- dependency flow is explicit from the composition root
+- package responsibilities are cleaner after the change, not blurrier
+- the implementation follows the Go standards in `CLAUDE.md`
+- tests speak in behavior terms, not implementation vocabulary
+- the resulting code reads clearly without comments explaining the control flow

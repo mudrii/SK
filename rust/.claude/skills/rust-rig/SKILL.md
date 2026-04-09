@@ -8,7 +8,7 @@ metadata:
 <objective>
 Apply strict design and testing discipline for Rust projects.
 
-This skill complements `CLAUDE.md`. It must stay strictly aligned with `CLAUDE.md` and should be applied as an execution discipline layer on top of the project's Rust standards for structure, API design, typing, readability, concurrency, testing, and tooling.
+This skill complements `CLAUDE.md` and `.claude/rules/rust-patterns.md`. It must stay aligned with both and applies as an execution discipline layer on top of the project's Rust standards.
 
 This skill adds execution rigor:
 
@@ -93,7 +93,7 @@ Rust-specific guidance:
 <style_and_readability>
 Keep the code easy to read and maintain.
 
-- Write modern stable Rust and prefer Rust 2024 idioms in new code
+- Write modern stable Rust and prefer Rust 2024 idioms in new code; key 2024 changes: `let`-chains (`if let Ok(x) = a && let Some(y) = b { … }`), `unsafe` blocks required inside `unsafe fn`, stricter `impl Trait` lifetime capture, `gen` keyword reserved
 - Keep functions short, explicit, and focused on one job
 - Use consistent formatting, indentation, and whitespace; let `rustfmt` define layout
 - Use whitespace to separate concepts, not decorate code
@@ -116,7 +116,8 @@ Keep public APIs small, intentional, and stable.
 <testing_discipline>
 Testing is mandatory.
 
-- TDD is the default workflow: write or update the failing test first, then implement
+- ATDD first for user-visible changes: define the acceptance scenario before writing implementation
+- TDD for the next increment: write the smallest failing unit test, implement, then refactor
 - Use ATDD extensively for user-visible behavior, acceptance flows, and cross-boundary scenarios
 - Every meaningful change should cover happy path, invalid input, edge cases, and failure paths
 - Add concurrency-focused tests when ownership, async behavior, locking, or task orchestration can fail
@@ -156,14 +157,12 @@ Keep errors and types strict and readable.
 </error_and_type_rules>
 
 <concurrency_rules>
-Keep concurrency explicit and safe.
+See CLAUDE.md for the full concurrency rules. Apply this judgment discipline:
 
-- Use concurrency only when it materially improves throughput, latency, or structure
-- Prefer ownership transfer or message passing over shared mutable state
-- Match the existing async runtime; do not add a new runtime casually
-- Never hold a lock across `.await` unless unavoidable and clearly documented
-- Do not spawn detached background tasks without an owner, shutdown path, and error handling
-- Avoid blocking inside async tasks; use the runtime's blocking escape hatch or a dedicated worker when needed
+- Require an explicit shutdown path and error owner before approving any new background task
+- Flag lock-across-await immediately; accept only with a documented reason
+- Reject adding a second async runtime to a project that already has one
+- Treat shared mutable state as a design smell; push back toward ownership transfer or channels
 </concurrency_rules>
 
 <tooling_rules>
@@ -171,7 +170,7 @@ Verification is part of the implementation, not an optional cleanup step.
 
 - Run `cargo fmt --all`
 - Run `cargo clippy --all-targets --all-features -- -D warnings`
-- Run `cargo test`
+- Run `cargo nextest run` (or `cargo test` if nextest is not installed)
 - If features or public docs changed, also run `cargo test --all-features`, `cargo test --no-default-features`, `cargo test --doc`, and `cargo doc --no-deps`
 - Treat linting and static analysis as normal development tools, not release-only checks
 </tooling_rules>
@@ -218,6 +217,6 @@ This skill is being followed correctly when:
 - changes are small, test-backed, and easy to review
 - dependency flow is explicit
 - module responsibilities are cleaner after the change, not blurrier
-- the implementation matches the Rust standards in `CLAUDE.md`
+- the implementation matches the Rust standards in `CLAUDE.md` and `.claude/rules/`
 - the resulting code is easier to extend without rewriting stable behavior
 </success_criteria>
